@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .header h1 {
+            color: #11998e;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            background: white;
+            color: #11998e;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .nav a:hover {
+            background: #11998e;
+            color: white;
+            transform: translateY(-2px);
+        }
+        .user-info {
+            background: white;
+            border-radius: 10px;
+            padding: 15px 25px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .user-info span {
+            color: #11998e;
+            font-weight: bold;
+        }
+        .logout-btn {
+            background: #f44336;
+            color: white;
+            padding: 8px 20px;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .logout-btn:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .stat-card .value {
+            color: #11998e;
+            font-size: 32px;
+            font-weight: bold;
+        }
+        .content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .content h2 {
+            color: #11998e;
+            margin-bottom: 20px;
+        }
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>药品管理仓库系统</h1>
+            
+        </div>
+        
+        <div class="user-info">
+            <span>欢迎，{{ session.get('real_name', session.get('username', '用户')) }}</span>
+            <a href="/logout" class="logout-btn">退出登录</a>
+        </div>
+        
+        <div class="nav">
+            <a href="/">首页</a>
+            <a href="/medicines">药品列表</a>
+            <a href="/inventory">库存管理</a>
+            <a href="/inbound">药品入库</a>
+            <a href="/outbound">药品出库</a>
+            <a href="/records">出入库记录</a>
+            <a href="/about">关于系统</a>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>药品总数</h3>
+                <div class="value">{{ medicine_count }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>仓库数量</h3>
+                <div class="value">{{ warehouse_count }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>库存总量</h3>
+                <div class="value">{{ "{:,}".format(inventory_total) }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>库存总值</h3>
+                <div class="value">¥{{ "{:,.2f}".format(inventory_value) }}</div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <h2>系统功能</h2>
+            <ul style="line-height: 2; color: #666;">
+                <li>药品信息管理：支持药品的增删改查，包括药品名称、编码、分类、规格等信息</li>
+                <li>仓库管理：管理多个仓库信息，包括仓库位置、容量、负责人等</li>
+                <li>库存管理：实时监控各仓库的药品库存，支持库存预警功能</li>
+                <li>入库管理：记录药品入库信息，包括批次号、供应商等</li>
+                <li>出库管理：记录药品出库信息，包括接收方、用途等</li>
+                
+            </ul>
+        </div>
+        
+        <div class="footer">
+            <p>药品仓库管理系统 © 2026</p>
+        </div>
+    </div>
+</body>
+</html>

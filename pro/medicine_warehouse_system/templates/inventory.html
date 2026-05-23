@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 20px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            color: #11998e;
+            font-size: 28px;
+        }
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            background: white;
+            color: #11998e;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .nav a:hover {
+            background: #11998e;
+            color: white;
+        }
+        .filter {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .filter select, .filter input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+        .filter button {
+            padding: 10px 20px;
+            background: #11998e;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .filter button:hover {
+            background: #5568d3;
+        }
+        .export-btn {
+            background: #28a745 !important;
+        }
+        .export-btn:hover {
+            background: #218838 !important;
+        }
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f8f9fa;
+            color: #11998e;
+            font-weight: bold;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .stock-status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .stock-normal {
+            background: #d4edda;
+            color: #155724;
+        }
+        .stock-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .stock-high {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .pagination a {
+            padding: 8px 16px;
+            background: white;
+            color: #11998e;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .pagination a:hover {
+            background: #11998e;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ title }}</h1>
+        </div>
+        
+        <div class="nav">
+            <a href="/">首页</a>
+            <a href="/medicines">药品列表</a>
+            <a href="/inventory">库存管理</a>
+            <a href="/inbound">药品入库</a>
+            <a href="/outbound">药品出库</a>
+            <a href="/records">出入库记录</a>
+            <a href="/about">关于系统</a>
+        </div>
+        
+        <div class="filter">
+            <select id="warehouse" onchange="filterInventory()">
+                <option value="">全部仓库</option>
+                {% for warehouse in warehouses %}
+                <option value="{{ warehouse.id }}" {% if warehouse.id == current_warehouse %}selected{% endif %}>{{ warehouse.name }}</option>
+                {% endfor %}
+            </select>
+            <select id="medicine" onchange="filterInventory()">
+                <option value="">全部药品</option>
+                {% for medicine in medicines %}
+                <option value="{{ medicine.id }}" {% if medicine.id == current_medicine %}selected{% endif %}>{{ medicine.name }} ({{ medicine.code }})</option>
+                {% endfor %}
+            </select>
+            <button onclick="exportToExcel()" class="export-btn">导出Excel</button>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>药品名称</th>
+                        <th>药品编码</th>
+                        <th>分类</th>
+                        <th>仓库名称</th>
+                        <th>库存数量</th>
+                        <th>最小库存</th>
+                        <th>最大库存</th>
+                        <th>库存状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in inventory.data %}
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.code }}</td>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.warehouse_name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.min_stock }}</td>
+                        <td>{{ item.max_stock }}</td>
+                        <td>
+                            {% if item.stock_status == '库存不足' %}
+                            <span class="stock-status stock-low">{{ item.stock_status }}</span>
+                            {% elif item.stock_status == '库存充足' %}
+                            <span class="stock-status stock-high">{{ item.stock_status }}</span>
+                            {% else %}
+                            <span class="stock-status stock-normal">{{ item.stock_status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div class="pagination">
+                {% if inventory.page > 1 %}
+                <a href="/inventory?page={{ inventory.page - 1 }}&warehouse_id={{ current_warehouse }}&medicine_id={{ current_medicine }}">上一页</a>
+                {% endif %}
+                
+                <span>第 {{ inventory.page }} 页，共 {{ (inventory.total + inventory.per_page - 1) // inventory.per_page }} 页</span>
+                
+                {% if inventory.page * inventory.per_page < inventory.total %}
+                <a href="/inventory?page={{ inventory.page + 1 }}&warehouse_id={{ current_warehouse }}&medicine_id={{ current_medicine }}">下一页</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function filterInventory() {
+            const warehouse = document.getElementById('warehouse').value;
+            const medicine = document.getElementById('medicine').value;
+            window.location.href = `/inventory?warehouse_id=${warehouse}&medicine_id=${medicine}`;
+        }
+        
+        function exportToExcel() {
+            window.location.href = '/export/inventory';
+        }
+    </script>
+</body>
+</html>

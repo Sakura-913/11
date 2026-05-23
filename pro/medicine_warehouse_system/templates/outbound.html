@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 20px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            color: #11998e;
+            font-size: 28px;
+        }
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            background: white;
+            color: #11998e;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .nav a:hover {
+            background: #11998e;
+            color: white;
+        }
+        .form-container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: #11998e;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .submit-btn:hover {
+            background: #5568d3;
+        }
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ title }}</h1>
+        </div>
+        
+        <div class="nav">
+            <a href="/">首页</a>
+            <a href="/medicines">药品列表</a>
+            <a href="/inventory">库存管理</a>
+            <a href="/inbound">药品入库</a>
+            <a href="/outbound">药品出库</a>
+            <a href="/records">出入库记录</a>
+            <a href="/about">关于系统</a>
+        </div>
+        
+        <div class="form-container">
+            <div id="message" class="message"></div>
+            
+            <form id="outboundForm">
+                <div class="form-group">
+                    <label for="medicine_id">药品</label>
+                    <select id="medicine_id" name="medicine_id" required>
+                        <option value="">请选择药品</option>
+                        {% for medicine in medicines %}
+                        <option value="{{ medicine.id }}">{{ medicine.name }} ({{ medicine.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="warehouse_id">仓库</label>
+                    <select id="warehouse_id" name="warehouse_id" required>
+                        <option value="">请选择仓库</option>
+                        {% for warehouse in warehouses %}
+                        <option value="{{ warehouse.id }}">{{ warehouse.name }} - {{ warehouse.location }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="quantity">出库数量</label>
+                    <input type="number" id="quantity" name="quantity" min="1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="receiver">接收方</label>
+                    <input type="text" id="receiver" name="receiver" placeholder="请输入接收方名称">
+                </div>
+                
+                <div class="form-group">
+                    <label for="purpose">用途</label>
+                    <input type="text" id="purpose" name="purpose" placeholder="请输入用途">
+                </div>
+                
+                <div class="form-group">
+                    <label for="operator">操作员</label>
+                    <input type="text" id="operator" name="operator" placeholder="请输入操作员姓名">
+                </div>
+                
+                <div class="form-group">
+                    <label for="remark">备注</label>
+                    <textarea id="remark" name="remark" placeholder="请输入备注信息"></textarea>
+                </div>
+                
+                <button type="submit" class="submit-btn">提交出库</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('outboundForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                medicine_id: parseInt(document.getElementById('medicine_id').value),
+                warehouse_id: parseInt(document.getElementById('warehouse_id').value),
+                quantity: parseInt(document.getElementById('quantity').value),
+                receiver: document.getElementById('receiver').value,
+                purpose: document.getElementById('purpose').value,
+                operator: document.getElementById('operator').value || '系统',
+                remark: document.getElementById('remark').value
+            };
+            
+            try {
+                const response = await fetch('/outbound', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                const messageDiv = document.getElementById('message');
+                messageDiv.style.display = 'block';
+                
+                if (result.success) {
+                    messageDiv.className = 'message success';
+                    messageDiv.textContent = result.message;
+                    document.getElementById('outboundForm').reset();
+                } else {
+                    messageDiv.className = 'message error';
+                    messageDiv.textContent = result.message;
+                }
+            } catch (error) {
+                const messageDiv = document.getElementById('message');
+                messageDiv.style.display = 'block';
+                messageDiv.className = 'message error';
+                messageDiv.textContent = '请求失败：' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>

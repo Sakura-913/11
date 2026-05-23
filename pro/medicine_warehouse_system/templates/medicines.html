@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 20px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            color: #11998e;
+            font-size: 28px;
+        }
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            background: white;
+            color: #11998e;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .nav a:hover {
+            background: #11998e;
+            color: white;
+        }
+        .add-btn {
+            background: #28a745 !important;
+        }
+        .add-btn:hover {
+            background: #218838 !important;
+        }
+        .filter {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .filter select, .filter input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+        .filter button {
+            padding: 10px 20px;
+            background: #11998e;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .filter button:hover {
+            background: #5568d3;
+        }
+        .export-btn {
+            background: #28a745 !important;
+        }
+        .export-btn:hover {
+            background: #218838 !important;
+        }
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+        .edit-btn {
+            background: #ffc107;
+            color: #333;
+        }
+        .edit-btn:hover {
+            background: #e0a800;
+        }
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 10px;
+            position: relative;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: black;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #666;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            height: 80px;
+        }
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        .modal-footer button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .submit-btn {
+            background: #11998e;
+            color: white;
+        }
+        .submit-btn:hover {
+            background: #5568d3;
+        }
+        .cancel-btn {
+            background: #6c757d;
+            color: white;
+        }
+        .cancel-btn:hover {
+            background: #5a6268;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f8f9fa;
+            color: #11998e;
+            font-weight: bold;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .pagination a {
+            padding: 8px 16px;
+            background: white;
+            color: #11998e;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .pagination a:hover {
+            background: #11998e;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ title }}</h1>
+        </div>
+        
+        <div class="nav">
+            <a href="/">首页</a>
+            <a href="/medicines">药品列表</a>
+            <a href="/inventory">库存管理</a>
+            <a href="/inbound">药品入库</a>
+            <a href="/outbound">药品出库</a>
+            <a href="/records">出入库记录</a>
+            <a href="/about">关于系统</a>
+            <a href="#" onclick="showAddModal()" class="add-btn">添加药品</a>
+        </div>
+        
+        <div class="filter">
+            <select id="category" onchange="filterMedicines()">
+                <option value="">全部分类</option>
+                {% for cat in categories %}
+                <option value="{{ cat.category }}" {% if cat.category == current_category %}selected{% endif %}>{{ cat.category }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" id="keyword" placeholder="搜索药品名称或编码" value="{{ current_keyword }}">
+            <button onclick="filterMedicines()">搜索</button>
+            <button onclick="exportToExcel()" class="export-btn">导出Excel</button>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>药品编码</th>
+                        <th>药品名称</th>
+                        <th>分类</th>
+                        <th>规格</th>
+                        <th>生产厂家</th>
+                        <th>单价</th>
+                        <th>单位</th>
+                        <th>有效期</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for medicine in medicines.data %}
+                    <tr>
+                        <td>{{ medicine.id }}</td>
+                        <td>{{ medicine.code }}</td>
+                        <td>{{ medicine.name }}</td>
+                        <td>{{ medicine.category }}</td>
+                        <td>{{ medicine.specification }}</td>
+                        <td>{{ medicine.manufacturer }}</td>
+                        <td>¥{{ medicine.unit_price }}</td>
+                        <td>{{ medicine.unit }}</td>
+                        <td>{{ medicine.expiry_date }}</td>
+                        <td>
+                            <button class="action-btn edit-btn" onclick="showEditModal({{ medicine.id }}, '{{ medicine.code }}', '{{ medicine.name }}', '{{ medicine.category }}', '{{ medicine.specification }}', '{{ medicine.manufacturer }}', {{ medicine.unit_price }}, '{{ medicine.unit }}', '{{ medicine.expiry_date }}', '{{ medicine.storage_condition or '' }}', '{{ medicine.description or '' }}')">编辑</button>
+                            <button class="action-btn delete-btn" onclick="deleteMedicine({{ medicine.id }})">删除</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div class="pagination">
+                {% if medicines.page > 1 %}
+                <a href="/medicines?page={{ medicines.page - 1 }}&category={{ current_category }}&keyword={{ current_keyword }}">上一页</a>
+                {% endif %}
+                
+                <span>第 {{ medicines.page }} 页，共 {{ (medicines.total + medicines.per_page - 1) // medicines.per_page }} 页</span>
+                
+                {% if medicines.page * medicines.per_page < medicines.total %}
+                <a href="/medicines?page={{ medicines.page + 1 }}&category={{ current_category }}&keyword={{ current_keyword }}">下一页</a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- 添加药品模态框 -->
+        <div id="addModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>添加药品</h2>
+                    <span class="close" onclick="closeModal('addModal')">&times;</span>
+                </div>
+                <form id="addForm">
+                    <div class="form-group">
+                        <label>药品编码</label>
+                        <input type="text" id="add_code" required>
+                    </div>
+                    <div class="form-group">
+                        <label>药品名称</label>
+                        <input type="text" id="add_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>分类</label>
+                        <input type="text" id="add_category">
+                    </div>
+                    <div class="form-group">
+                        <label>规格</label>
+                        <input type="text" id="add_specification">
+                    </div>
+                    <div class="form-group">
+                        <label>生产厂家</label>
+                        <input type="text" id="add_manufacturer">
+                    </div>
+                    <div class="form-group">
+                        <label>单价</label>
+                        <input type="number" id="add_unit_price" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>单位</label>
+                        <input type="text" id="add_unit">
+                    </div>
+                    <div class="form-group">
+                        <label>有效期</label>
+                        <input type="date" id="add_expiry_date">
+                    </div>
+                    <div class="form-group">
+                        <label>存储条件</label>
+                        <input type="text" id="add_storage_condition">
+                    </div>
+                    <div class="form-group">
+                        <label>描述</label>
+                        <textarea id="add_description"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="cancel-btn" onclick="closeModal('addModal')">取消</button>
+                        <button type="submit" class="submit-btn">添加</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 编辑药品模态框 -->
+        <div id="editModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>编辑药品</h2>
+                    <span class="close" onclick="closeModal('editModal')">&times;</span>
+                </div>
+                <form id="editForm">
+                    <input type="hidden" id="edit_id">
+                    <div class="form-group">
+                        <label>药品编码</label>
+                        <input type="text" id="edit_code" required>
+                    </div>
+                    <div class="form-group">
+                        <label>药品名称</label>
+                        <input type="text" id="edit_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>分类</label>
+                        <input type="text" id="edit_category">
+                    </div>
+                    <div class="form-group">
+                        <label>规格</label>
+                        <input type="text" id="edit_specification">
+                    </div>
+                    <div class="form-group">
+                        <label>生产厂家</label>
+                        <input type="text" id="edit_manufacturer">
+                    </div>
+                    <div class="form-group">
+                        <label>单价</label>
+                        <input type="number" id="edit_unit_price" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>单位</label>
+                        <input type="text" id="edit_unit">
+                    </div>
+                    <div class="form-group">
+                        <label>有效期</label>
+                        <input type="date" id="edit_expiry_date">
+                    </div>
+                    <div class="form-group">
+                        <label>存储条件</label>
+                        <input type="text" id="edit_storage_condition">
+                    </div>
+                    <div class="form-group">
+                        <label>描述</label>
+                        <textarea id="edit_description"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="cancel-btn" onclick="closeModal('editModal')">取消</button>
+                        <button type="submit" class="submit-btn">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function filterMedicines() {
+            const category = document.getElementById('category').value;
+            const keyword = document.getElementById('keyword').value;
+            window.location.href = `/medicines?category=${category}&keyword=${keyword}`;
+        }
+        
+        function exportToExcel() {
+            window.location.href = '/export/medicines';
+        }
+        
+        function showAddModal() {
+            document.getElementById('addModal').style.display = 'block';
+            document.getElementById('addForm').reset();
+        }
+        
+        function showEditModal(id, code, name, category, specification, manufacturer, unit_price, unit, expiry_date, storage_condition, description) {
+            document.getElementById('edit_id').value = id;
+            document.getElementById('edit_code').value = code;
+            document.getElementById('edit_name').value = name;
+            document.getElementById('edit_category').value = category;
+            document.getElementById('edit_specification').value = specification;
+            document.getElementById('edit_manufacturer').value = manufacturer;
+            document.getElementById('edit_unit_price').value = unit_price;
+            document.getElementById('edit_unit').value = unit;
+            document.getElementById('edit_expiry_date').value = expiry_date;
+            document.getElementById('edit_storage_condition').value = storage_condition;
+            document.getElementById('edit_description').value = description;
+            document.getElementById('editModal').style.display = 'block';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+        
+        document.getElementById('addForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const data = {
+                code: document.getElementById('add_code').value,
+                name: document.getElementById('add_name').value,
+                category: document.getElementById('add_category').value,
+                specification: document.getElementById('add_specification').value,
+                manufacturer: document.getElementById('add_manufacturer').value,
+                unit_price: document.getElementById('add_unit_price').value,
+                unit: document.getElementById('add_unit').value,
+                expiry_date: document.getElementById('add_expiry_date').value,
+                storage_condition: document.getElementById('add_storage_condition').value,
+                description: document.getElementById('add_description').value
+            };
+            fetch('/medicines', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    alert('添加成功');
+                    closeModal('addModal');
+                    window.location.reload();
+                } else {
+                    alert('添加失败: ' + result.message);
+                }
+            });
+        });
+        
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const data = {
+                id: document.getElementById('edit_id').value,
+                code: document.getElementById('edit_code').value,
+                name: document.getElementById('edit_name').value,
+                category: document.getElementById('edit_category').value,
+                specification: document.getElementById('edit_specification').value,
+                manufacturer: document.getElementById('edit_manufacturer').value,
+                unit_price: document.getElementById('edit_unit_price').value,
+                unit: document.getElementById('edit_unit').value,
+                expiry_date: document.getElementById('edit_expiry_date').value,
+                storage_condition: document.getElementById('edit_storage_condition').value,
+                description: document.getElementById('edit_description').value
+            };
+            fetch('/medicines', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    alert('修改成功');
+                    closeModal('editModal');
+                    window.location.reload();
+                } else {
+                    alert('修改失败: ' + result.message);
+                }
+            });
+        });
+        
+        function deleteMedicine(id) {
+            if (confirm('确定要删除这个药品吗？')) {
+                fetch('/medicines/' + id, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        alert('删除成功');
+                        window.location.reload();
+                    } else {
+                        alert('删除失败: ' + result.message);
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

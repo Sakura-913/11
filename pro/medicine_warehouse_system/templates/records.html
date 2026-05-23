@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 20px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            color: #11998e;
+            font-size: 28px;
+        }
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            background: white;
+            color: #11998e;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .nav a:hover {
+            background: #11998e;
+            color: white;
+        }
+        .filter {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .filter select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .export-btn {
+            padding: 10px 20px;
+            background: #28a745 !important;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .export-btn:hover {
+            background: #218838 !important;
+        }
+        .type-selector {
+            display: flex;
+            gap: 10px;
+        }
+        .type-selector button {
+            padding: 10px 20px;
+            background: white;
+            color: #11998e;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .type-selector button.active {
+            background: #11998e;
+            color: white;
+        }
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f8f9fa;
+            color: #11998e;
+            font-weight: bold;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .pagination a {
+            padding: 8px 16px;
+            background: white;
+            color: #11998e;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .pagination a:hover {
+            background: #11998e;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ title }}</h1>
+            <div class="type-selector">
+                <button onclick="switchType('inbound')" {% if record_type == 'inbound' %}class="active"{% endif %}>入库记录</button>
+                <button onclick="switchType('outbound')" {% if record_type == 'outbound' %}class="active"{% endif %}>出库记录</button>
+            </div>
+        </div>
+        
+        <div class="nav">
+            <a href="/">首页</a>
+            <a href="/medicines">药品列表</a>
+            <a href="/inventory">库存管理</a>
+            <a href="/inbound">药品入库</a>
+            <a href="/outbound">药品出库</a>
+            <a href="/records">出入库记录</a>
+            <a href="/about">关于系统</a>
+        </div>
+        
+        <div class="filter">
+            <select id="recordType" onchange="changeRecordType()">
+                <option value="inbound" {% if record_type == 'inbound' %}selected{% endif %}>入库记录</option>
+                <option value="outbound" {% if record_type == 'outbound' %}selected{% endif %}>出库记录</option>
+            </select>
+            <button onclick="exportToExcel()" class="export-btn">导出Excel</button>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>药品名称</th>
+                        <th>仓库名称</th>
+                        <th>数量</th>
+                        {% if record_type == 'inbound' %}
+                        <th>批次号</th>
+                        <th>供应商</th>
+                        {% else %}
+                        <th>接收方</th>
+                        <th>用途</th>
+                        {% endif %}
+                        <th>操作员</th>
+                        <th>备注</th>
+                        <th>时间</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records.data %}
+                    <tr>
+                        <td>{{ record.id }}</td>
+                        <td>{{ record.medicine_name }}</td>
+                        <td>{{ record.warehouse_name }}</td>
+                        <td>{{ record.quantity }}</td>
+                        {% if record_type == 'inbound' %}
+                        <td>{{ record.batch_no }}</td>
+                        <td>{{ record.supplier }}</td>
+                        {% else %}
+                        <td>{{ record.receiver }}</td>
+                        <td>{{ record.purpose }}</td>
+                        {% endif %}
+                        <td>{{ record.operator }}</td>
+                        <td>{{ record.remark }}</td>
+                        <td>{{ record.created_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div class="pagination">
+                {% if records.page > 1 %}
+                <a href="/records?type={{ record_type }}&page={{ records.page - 1 }}">上一页</a>
+                {% endif %}
+                
+                <span>第 {{ records.page }} 页，共 {{ (records.total + records.per_page - 1) // records.per_page }} 页</span>
+                
+                {% if records.page * records.per_page < records.total %}
+                <a href="/records?type={{ record_type }}&page={{ records.page + 1 }}">下一页</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function switchType(type) {
+            window.location.href = `/records?type=${type}`;
+        }
+        
+        function changeRecordType() {
+            const recordType = document.getElementById('recordType').value;
+            window.location.href = `/records?type=${recordType}`;
+        }
+        
+        function exportToExcel() {
+            const recordType = document.getElementById('recordType').value;
+            window.location.href = `/export/${recordType}`;
+        }
+    </script>
+</body>
+</html>
